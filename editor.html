@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jonathan's code playground</title>
+<style>
+  body { margin: 0; padding: 16px; padding-top: max(16px, env(safe-area-inset-top)); font-family: -apple-system, system-ui, sans-serif; background: #f3ecdf; color: #2a2118; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { font-size: 17px; line-height: 1.5; margin: 0 0 12px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 220px; font: 16px/1.5 ui-monospace, Menlo, monospace; padding: 12px; border: 2px solid #146043; border-radius: 12px; background: #fffaf3; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  button { flex: 1; min-height: 52px; font-size: 18px; border: none; border-radius: 999px; background: #146043; color: white; }
+  button.quiet { background: #e0d3c0; color: #2a2118; }
+  #msg { margin-top: 12px; font-size: 16px; color: #8d3422; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <h1>My code playground</h1>
+  <p>Type your JavaScript below, then tap <strong>Run</strong>.</p>
+  <!-- autocorrect and smart quotes are turned off so the iPhone keyboard doesn't change your code -->
+  <textarea id="code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">// hello Satan's free world
+alert("first bitch to live dies");</textarea>
+  <div class="row">
+    <button id="run">Run</button>
+    <button id="reset" class="quiet">Reset</button>
+  </div>
+  <div id="msg"></div>
+<script>
+  // The starting code, so Reset can bring it back.
+  var starter = document.getElementById("code").value;
+  var box = document.getElementById("code");
+  var msg = document.getElementById("msg");
+
+  document.getElementById("run").addEventListener("click", function () {
+    msg.textContent = "";
+    // iPhones often type curly quotes. Code needs straight ones, so we swap them.
+    var code = box.value.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+    box.value = code;
+    try {
+      new Function(code)();
+    } catch (err) {
+      msg.textContent = "Oops, something in the code isn't quite right:\n" + err.message;
+    }
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    box.value = starter;
+    msg.textContent = "";
+  });
+</script>
+</body>
+</html>
