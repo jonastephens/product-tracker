@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Starter</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #eef6ff; margin: 0; padding: 24px; text-align: center; }
+  button { font-size: 22px; padding: 16px 28px; border: 0; border-radius: 12px; background: #f0a020; color: #fff; }
+  p { font-size: 18px; }
+</style>
+</head>
+<body>
+<p>Opening your clean starter in JSFiddle...</p>
+<form id="f" method="post" action="https://jsfiddle.net/api/post/library/pure/">
+<textarea name="html" hidden><h1>My First Page</h1>
+<p>This is my <b>paragraph</b>.</p></textarea>
+<textarea name="css" hidden>body {
+  background-color: lightblue;
+  color: blue;
+  font-size: 20px;
+}</textarea>
+<textarea name="js" hidden></textarea>
+<input type="hidden" name="title" value="My Clean Starter">
+<input type="hidden" name="wrap" value="b">
+<button type="submit">Open my starter</button>
+</form>
+<script>setTimeout(function(){ document.getElementById("f").submit(); }, 600);</script>
+</body>
+</html>
