@@ -12,12 +12,21 @@
   .row { display: flex; gap: 10px; margin-top: 12px; }
   button { flex: 1; min-height: 52px; font-size: 18px; border: none; border-radius: 999px; background: #146043; color: white; }
   button.quiet { background: #e0d3c0; color: #2a2118; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tab { flex: 1; min-height: 48px; font-size: 17px; border-radius: 999px; border: 2px solid #146043; background: #fffaf3; color: #146043; }
+  .tab.on { background: #146043; color: white; }
+  #preview { display: none; width: 100%; min-height: 160px; margin-top: 12px; border: 2px dashed #146043; border-radius: 12px; background: white; }
   #msg { margin-top: 12px; font-size: 16px; color: #8d3422; white-space: pre-wrap; }
 </style>
 </head>
 <body>
   <h1>My code playground</h1>
-  <p>Type your JavaScript below, then tap <strong>Run</strong>.</p>
+  <p>Pick <strong>JavaScript</strong> or <strong>HTML</strong>, type your code, then tap <strong>Run</strong>.</p>
+  <!-- These two buttons switch what kind of code the box runs. -->
+  <div class="tabs">
+    <button id="tab-js" class="tab on" type="button">JavaScript</button>
+    <button id="tab-html" class="tab" type="button">HTML</button>
+  </div>
   <!-- autocorrect and smart quotes are turned off so the iPhone keyboard doesn't change your code -->
   <textarea id="code" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">// hello Satan's free world
 alert("first bitch to live dies");</textarea>
@@ -26,17 +35,40 @@ alert("first bitch to live dies");</textarea>
     <button id="reset" class="quiet">Reset</button>
   </div>
   <div id="msg"></div>
+  <!-- HTML code shows up in this box when you tap Run. -->
+  <iframe id="preview" title="Your HTML page"></iframe>
 <script>
   // The starting code, so Reset can bring it back.
   var starter = document.getElementById("code").value;
   var box = document.getElementById("code");
   var msg = document.getElementById("msg");
+  var preview = document.getElementById("preview");
+  var tabJs = document.getElementById("tab-js");
+  var tabHtml = document.getElementById("tab-html");
+  var mode = "js"; // "js" or "html"
+
+  function setMode(newMode) {
+    mode = newMode;
+    tabJs.classList.toggle("on", mode === "js");
+    tabHtml.classList.toggle("on", mode === "html");
+    msg.textContent = "";
+  }
+  tabJs.addEventListener("click", function () { setMode("js"); });
+  tabHtml.addEventListener("click", function () { setMode("html"); });
 
   document.getElementById("run").addEventListener("click", function () {
     msg.textContent = "";
     // iPhones often type curly quotes. Code needs straight ones, so we swap them.
     var code = box.value.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
     box.value = code;
+    // If the code starts with a tag like <h1>, it's HTML, so switch for you.
+    if (code.trim().charAt(0) === "<") { setMode("html"); }
+    if (mode === "html") {
+      preview.style.display = "block";
+      preview.srcdoc = code;
+      return;
+    }
+    preview.style.display = "none";
     try {
       new Function(code)();
     } catch (err) {
@@ -46,7 +78,8 @@ alert("first bitch to live dies");</textarea>
 
   document.getElementById("reset").addEventListener("click", function () {
     box.value = starter;
-    msg.textContent = "";
+    preview.style.display = "none";
+    setMode("js");
   });
 </script>
 </body>
