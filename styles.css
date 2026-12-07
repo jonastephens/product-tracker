@@ -1,57 +1,46 @@
 /*
   styles.css — how the page looks.
 
-  index.html decides what is on the page.
-  This file decides colors, spacing, and what happens on a narrow screen.
+  Built for a phone about 390px wide, then given a little more room
+  on a wide screen. The page stays one column so each line stays short.
 
-  Read it from the top:
-  1. Shared settings (the color names)
-  2. Basics that apply to the whole page
-  3. The top bar, the hero, and the cards
-  4. The tracker demo
-  5. Adjustments for wider screens
-
-  A note in CSS is written like this comment: slash-star, then the note,
-  then star-slash.
+  A CSS note sits between slash-star and star-slash, like this.
 */
 
 /* ---------------------------------------------------------------- */
-/* 1. Shared settings                                                */
+/* Settings you can change                                           */
 /* ---------------------------------------------------------------- */
 
 /*
-  :root is the whole page. Custom properties (the names that start
-  with --) are variables. Change --green once, and every button that
-  uses it changes with it. That is a friendly first edit.
+  Names that start with -- are variables.
+  Change --green once, and every button that uses it changes too.
 */
 :root {
   color-scheme: light;
-  --paper: #f3ecdf;
-  --paper-deep: #e9dfcd;
-  --card: #fffaf3;
-  --ink: #2a2118;
-  --muted: #5c5146;
-  --line: #e0d3c0;
+  --paper: #f3eee4;
+  --card: #fffdf8;
+  --ink: #1d1914;
+  --muted: #5e5348;
+  --line: #e4d8c8;
   --green: #146043;
   --green-deep: #0e4630;
-  --clay: #8d3422;
-  --clay-bg: #fde8e1;
+  --clay: #8a2e1c;
+  --clay-bg: #fde7e0;
   --gold: #8a5a10;
-  --gold-bg: #f8edd6;
+  --gold-bg: #f8efd8;
   --indigo: #2c3d78;
-  --indigo-bg: #e7eaf6;
-  --idea: #8a6a3b;
-  --shadow: 0 16px 40px rgba(42, 33, 24, 0.08);
-  --radius: 18px;
+  --indigo-bg: #e7eaf8;
+  --ok: #145c38;
+  --ok-bg: #e5f4eb;
 }
 
 /* ---------------------------------------------------------------- */
-/* 2. Basics                                                         */
+/* The whole page                                                    */
 /* ---------------------------------------------------------------- */
 
 /*
-  border-box counts padding as part of an element's width.
-  The * means "every element." Layout math gets much calmer this way.
+  border-box counts padding as part of the width, so a 100% wide
+  input does not spill past the screen.
 */
 *,
 *::before,
@@ -60,65 +49,56 @@
 }
 
 html {
+  font-size: 16px;
   scroll-behavior: smooth;
+  /* Stop iOS from inflating the text on its own. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  font-family: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  /* 17px minimum so the guide is comfortable to read on a phone. */
+  font-size: 17px;
+  line-height: 1.5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(20, 96, 67, 0.08), transparent 42%),
-    radial-gradient(ellipse at 0% 20%, rgba(141, 52, 34, 0.06), transparent 36%),
-    var(--paper);
+  background: var(--paper);
+  /*
+    viewport-fit=cover lets the page paint into the notch and the home
+    indicator area. These insets keep the words out of those zones.
+  */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /*
-  Buttons and inputs normally ignore your page font.
-  font: inherit tells them to match the rest of the text.
+  Inputs and buttons ignore the page font unless we say otherwise.
+  font: inherit makes them 17px, which also keeps Safari from zooming
+  in when you tap a field (it zooms if the text is under 16px).
 */
 button,
 input {
   font: inherit;
 }
 
-::selection {
-  background: #cfe4d8;
-}
-
-:focus-visible {
-  outline: 3px solid var(--green);
-  outline-offset: 2px;
-}
-
-img {
-  max-width: 100%;
-}
-
-h1, h2, h3 {
-  font-family: Fraunces, Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+h1, h2, .sum-title, .brand {
+  font-family: "Iowan Old Style", Palatino, "Liberation Serif", Georgia, serif;
 }
 
 h1 {
-  /* clamp(smallest, preferred, largest) grows the title with the screen. */
-  font-size: clamp(2.4rem, 6vw, 4.35rem);
+  font-size: 2.15rem;
+  line-height: 1.12;
+  font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.02;
-  margin: 0 0 0.75rem;
+  margin: 0.15rem 0 0.7rem;
 }
 
 h2 {
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-  margin: 0 0 0.55rem;
-}
-
-h3 {
   font-size: 1.35rem;
+  line-height: 1.25;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -131,419 +111,289 @@ a {
 }
 
 code {
-  font-family: ui-monospace, "Cascadia Code", "Source Code Pro", monospace;
-  font-size: 0.9em;
-  background: var(--paper-deep);
-  padding: 0.08em 0.35em;
-  border-radius: 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.92em;
 }
 
-/*
-  min() picks the smaller number. The column stays at most 1080px wide,
-  and on a phone it keeps a small gap at the edges.
-*/
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+a, button, summary {
+  -webkit-tap-highlight-color: rgba(20, 96, 67, 0.2);
+  touch-action: manipulation;
+}
+
 .wrap {
-  width: min(1080px, calc(100% - 2rem));
-  margin-inline: auto;
-}
-
-.skip {
-  position: absolute;
-  left: 0.75rem;
-  top: -4rem;
-  background: white;
-  color: var(--ink);
-  padding: 0.4rem 0.7rem;
-  border-radius: 8px;
-  z-index: 20;
-}
-
-.skip:focus {
-  top: 0.75rem;
-}
-
-/* ---------------------------------------------------------------- */
-/* 3. Top bar                                                        */
-/* ---------------------------------------------------------------- */
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgba(243, 236, 223, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-}
-
-.topbar-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 1rem;
-  padding: 0.7rem 0;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.mark {
-  width: 28px;
-  height: 28px;
-  flex: none;
-}
-
-/*
-  The links wrap onto a second line on a narrow screen, so every
-  section stays visible. No extra menu button, and no extra JavaScript.
-*/
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem;
-  margin-left: auto;
-}
-
-.nav a {
-  color: var(--ink);
-  text-decoration: none;
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.nav a:hover {
-  background: rgba(20, 96, 67, 0.1);
-}
-
-/* ---------------------------------------------------------------- */
-/* 4. Hero and sections                                              */
-/* ---------------------------------------------------------------- */
-
-.hero {
-  padding: 2.4rem 0 1.5rem;
-}
-
-.hero-grid {
-  display: grid;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-.eyebrow {
-  margin: 0 0 0.45rem;
-  color: var(--green-deep);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.lede {
-  font-size: 1.2rem;
-  max-width: 40rem;
-}
-
-.code-pointer {
-  max-width: 40rem;
-  color: var(--muted);
-}
-
-.rule-card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 1.2rem 1.2rem 1rem;
-  box-shadow: var(--shadow);
-}
-
-.rule-lead {
-  margin-bottom: 0.6rem;
-}
-
-.rule-steps {
-  margin: 0 0 0.9rem;
-  padding-left: 1.2rem;
-}
-
-.rule-steps li {
-  margin: 0.25rem 0;
-}
-
-.rule-examples {
-  display: grid;
-  gap: 0.45rem;
-}
-
-.rule-examples p {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  align-items: center;
-  margin: 0;
-  background: var(--paper);
-  border-radius: 12px;
-  padding: 0.55rem 0.7rem;
-}
-
-.speak {
-  color: var(--clay);
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
 
 .quiet {
-  color: var(--green-deep);
-}
-
-.rule-note {
-  margin: 0.75rem 0 0;
   color: var(--muted);
-  font-size: 0.92rem;
 }
 
-.section {
-  padding: 1.4rem 0 2rem;
-}
-
-/* So a jumped-to heading is not hidden under the sticky bar. */
-section[id] {
-  scroll-margin-top: 5rem;
-}
-
-.section-kicker {
-  margin: 0 0 0.3rem;
-  color: var(--green);
-  font-size: 0.78rem;
+.kicker {
+  margin: 0;
+  color: var(--green-deep);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.section-intro {
-  max-width: 42rem;
-  font-size: 1.08rem;
-}
-
-.quote-band {
-  padding: 0.4rem 0 0.6rem;
-}
-
-blockquote {
-  margin: 0;
-  padding: 0.2rem 0 0.2rem 1rem;
-  border-left: 4px solid var(--green);
-}
-
-blockquote p {
-  margin: 0;
-  font-family: Fraunces, Georgia, serif;
-  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
-  line-height: 1.3;
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem 1.2rem;
-  list-style: none;
+/* A label for screen readers. It takes no space on screen. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   padding: 0;
-  margin: 0 0 1rem;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
-.legend li {
+/* ---------------------------------------------------------------- */
+/* Sticky header and jump menu                                       */
+/* ---------------------------------------------------------------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(243, 238, 228, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  /* Clear the iPhone status bar / notch. */
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.bar-row {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--muted);
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 52px;
 }
 
-.cards {
-  display: grid;
-  gap: 0.9rem;
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.35rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
-.card {
+.menu {
+  position: relative;
+}
+
+.menu > summary {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu nav {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  width: 16.5rem;
   background: var(--card);
   border: 1px solid var(--line);
-  border-top: 4px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1rem 1rem 0.85rem;
-  box-shadow: 0 10px 24px rgba(42, 33, 24, 0.04);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(29, 25, 20, 0.14);
+  padding: 0.35rem;
 }
 
-.card-beginner { border-top-color: var(--green); }
-.card-intermediate { border-top-color: var(--gold); }
-.card-advanced { border-top-color: var(--indigo); }
-.card-idea { border-top-color: #c4a27a; }
-
-.card-head {
+.menu nav a {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 0.55rem;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 0.8rem;
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
 }
 
-.summary {
-  margin-bottom: 0.7rem;
-}
-
-.example {
-  margin: 0;
+.menu nav a:active {
   background: var(--paper);
-  border-radius: 12px;
-  padding: 0.65rem 0.75rem;
 }
 
-.example strong {
-  display: block;
-  margin-bottom: 0.15rem;
+/* ---------------------------------------------------------------- */
+/* Intro and the open/close sections                                 */
+/* ---------------------------------------------------------------- */
+
+.intro {
+  padding-top: 1.15rem;
+}
+
+.motto {
+  font-family: "Iowan Old Style", Palatino, "Liberation Serif", Georgia, serif;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  margin: 0.3rem 0 1rem;
+}
+
+/*
+  Each guide section is a details element.
+  summary is the tap target. The rest is hidden until it is open.
+*/
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin: 0 0 0.75rem;
+  scroll-margin-top: calc(4.25rem + env(safe-area-inset-top, 0px));
+}
+
+.panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.85rem 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sum-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.sum-title {
+  font-size: 1.28rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sum-hint {
   color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 1rem;
+}
+
+/* A small chevron, drawn with borders, so we don't need an image file. */
+.panel > summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg);
+  flex: none;
+  margin-bottom: 0.25rem;
+}
+
+.panel[open] > summary::after {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+  margin-top: 0.25rem;
+}
+
+.panel[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-body {
+  padding: 0.9rem 1rem 1rem;
+}
+
+.item + .item {
+  border-top: 1px solid var(--line);
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+}
+
+.item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
 }
 
 .tag {
   flex: none;
-  display: inline-block;
   border-radius: 999px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
-.tag-beginner { background: #e5f3eb; color: #145c38; }
+.tag-beginner { background: var(--ok-bg); color: var(--ok); }
 .tag-intermediate { background: var(--gold-bg); color: var(--gold); }
 .tag-advanced { background: var(--indigo-bg); color: var(--indigo); }
-.tag-idea { background: #f3eadc; color: var(--idea); }
 
-.code-block {
-  margin-top: 1.1rem;
+.ex {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 0.7rem 0.75rem;
+  margin: 0.55rem 0 0;
 }
 
-.code-caption {
-  color: var(--muted);
-  margin-bottom: 0.45rem;
-}
-
-.code-panel {
-  margin: 0 0 0.55rem;
+.code {
   background: #241c16;
   color: #f6f0e6;
-  border-radius: 16px;
-  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.45;
+  font-size: 16px;
 }
 
-.code-panel code {
-  background: none;
-  padding: 0;
-  color: inherit;
-  font-size: 0.95rem;
+.code code {
+  font-size: 16px;
 }
 
-/* ---------------------------------------------------------------- */
-/* 5. The tracker demo                                               */
-/* ---------------------------------------------------------------- */
-
-.section-demo {
-  padding-top: 0.4rem;
-}
-
-.demo-layout {
-  display: grid;
-  gap: 1rem;
-}
-
-.panel {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: 1.1rem;
-  box-shadow: var(--shadow);
-}
-
-.panel-title {
+.steps {
   margin: 0;
+  padding-left: 1.2rem;
 }
 
-.product-form {
-  margin: 0.8rem 0 0.2rem;
+.steps li {
+  margin: 0.55rem 0;
 }
 
-.form-grid {
-  display: grid;
-  gap: 0.7rem;
-}
-
-label,
-.ask-label {
-  display: grid;
-  gap: 0.3rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-input[type="text"],
-input[type="number"] {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid #d4c6b2;
-  border-radius: 12px;
-  background: white;
-  color: var(--ink);
-}
-
-.button {
-  min-height: 44px;
-  border: none;
-  border-radius: 999px;
-  padding: 0.55rem 1.05rem;
-  background: var(--green);
-  color: white;
-  cursor: pointer;
-}
-
-.button:hover {
-  background: var(--green-deep);
-}
-
-.button-quiet {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-
-.button-quiet:hover {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.form-error {
-  min-height: 1.4em;
-  margin: 0.55rem 0 0;
-  color: var(--clay);
+.steps li::marker {
   font-weight: 700;
+  color: var(--green);
 }
 
-.summary-line {
-  margin: 0.7rem 0 0.45rem;
-  color: var(--muted);
-}
+/* ---------------------------------------------------------------- */
+/* The tracker                                                       */
+/* ---------------------------------------------------------------- */
 
 .alert {
   border-radius: 14px;
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem 0.9rem;
   margin: 0 0 0.8rem;
   font-weight: 700;
 }
@@ -554,58 +404,32 @@ input[type="number"] {
 }
 
 .alert-ok {
-  background: #e5f3eb;
-  color: #145c38;
-}
-
-.empty {
-  margin: 0 0 0.6rem;
-  color: var(--muted);
+  background: var(--ok-bg);
+  color: var(--ok);
 }
 
 .product-list {
   list-style: none;
-  padding: 0;
   margin: 0;
-  display: grid;
-  gap: 0.6rem;
+  padding: 0;
 }
 
-/*
-  On a phone the name, the count, and the reorder line each get a row,
-  so "Reorder at" is not squeezed beside the + and − buttons.
-  A wider screen pulls them onto one row (see the min-width query below).
-*/
 .product {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "id id"
-    "stepper stepper"
-    "reorder remove";
-  align-items: center;
-  gap: 0.45rem 0.75rem;
-  padding: 0.75rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: white;
-}
-
-.product-id {
-  grid-area: id;
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-width: 0;
+  padding: 0.85rem;
+  margin: 0 0 0.65rem;
 }
 
 .product-low {
   background: #fff6f2;
-  border-color: #f0c2b6;
+  border-color: #f0c7ba;
 }
 
 .product-name {
   margin: 0;
+  font-size: 1.3rem;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -614,299 +438,268 @@ input[type="number"] {
   background: var(--clay-bg);
   color: var(--clay);
   border-radius: 999px;
-  padding: 0.12rem 0.5rem;
-  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
+/*
+  The + and − buttons are the main way to change a count.
+  48px is above the 44px minimum, so a thumb can hit them.
+*/
 .stepper {
-  grid-area: stepper;
-  justify-self: end;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  gap: 0.85rem;
+  margin: 0.7rem 0 0.35rem;
 }
 
-.stock-num {
-  min-width: 2.2ch;
-  text-align: center;
-  font-family: Fraunces, Georgia, serif;
-  font-size: 1.7rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.icon-button {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+.step {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   border: 1px solid var(--line);
   background: var(--card);
-  cursor: pointer;
-  font-size: 1.35rem;
-  line-height: 1;
   color: var(--ink);
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.icon-button:hover {
-  border-color: var(--green);
+.step:active {
+  background: var(--paper);
 }
 
-.icon-button:disabled {
+.step:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-.reorder-field {
-  grid-area: reorder;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-  white-space: nowrap;
+.count {
+  min-width: 2.2ch;
+  text-align: center;
+  font-family: "Iowan Old Style", Palatino, "Liberation Serif", Georgia, serif;
+  font-size: 2.1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-.reorder-field input {
-  width: 5rem;
+.reorder-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+
+.reorder-line input {
+  width: 5.5rem;
+  height: 48px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
 }
 
 .remove-button {
-  grid-area: remove;
-  justify-self: end;
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
+  margin-top: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
 }
 
-.remove-button:hover {
-  color: var(--clay);
-}
-
-.panel-actions {
-  margin-top: 0.9rem;
-}
-
-.assistant-note {
+.stack label {
+  display: block;
+  margin: 0.7rem 0;
   color: var(--muted);
-  font-size: 0.98rem;
 }
 
-.chat-log {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: 280px;
+.form-title {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.stack input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 0.3rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--ink);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.6rem 1rem;
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:active {
+  background: var(--green-deep);
+}
+
+.button-quiet {
+  margin-top: 0.7rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.button-quiet:active {
+  background: var(--paper);
+}
+
+.form-error {
+  min-height: 1.4em;
+  margin: 0.2rem 0 0.4rem;
+  color: var(--clay);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- */
+/* Assistant                                                         */
+/* ---------------------------------------------------------------- */
+
+.assistant {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.standin {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+
+.chat {
+  max-height: 240px;
   overflow-y: auto;
-  margin: 0.4rem 0 0.7rem;
-  padding-right: 0.15rem;
+  margin: 0.2rem 0 0.7rem;
 }
 
 .bubble {
-  margin: 0;
-  padding: 0.6rem 0.75rem;
-  border-radius: 14px;
-  max-width: 95%;
+  margin: 0 0 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 16px;
   overflow-wrap: anywhere;
 }
 
 .bubble-assistant {
-  align-self: flex-start;
   background: var(--paper);
+  margin-right: 1rem;
 }
 
 .bubble-user {
-  align-self: flex-end;
   background: var(--green);
   color: white;
+  margin-left: 1.5rem;
 }
 
 .chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 0.75rem;
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
 }
 
 .chip {
-  background: transparent;
+  width: 100%;
+  min-height: 48px;
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  border-radius: 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.4rem 0.7rem;
-  min-height: 44px;
+  background: white;
+  color: var(--ink);
   cursor: pointer;
+}
+
+.chip:active {
+  background: var(--paper);
+}
+
+.ask {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ask input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
   color: var(--ink);
 }
 
-.chip:hover {
-  border-color: var(--green);
-  color: var(--green-deep);
+.ask .button {
+  width: auto;
+  margin-top: 0;
+  padding: 0 1.1rem;
 }
 
-.ask-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.ask-row .button {
-  flex: none;
-}
-
-.ask-row input {
-  flex: 1;
-}
-
-.steps {
-  list-style: none;
-  padding: 0;
-  margin: 0.4rem 0 0;
-  display: grid;
-  gap: 0.7rem;
-  /* CSS draws the 1, 2, 3 from the order of the items. */
-  counter-reset: step;
-}
-
-.steps li {
-  position: relative;
-  counter-increment: step;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 0.85rem 1rem 0.85rem 3.3rem;
-}
-
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0.85rem;
-  top: 0.9rem;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 50%;
-  background: var(--green);
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
-.site-footer {
-  padding: 0.4rem 0 2.4rem;
+.foot {
   color: var(--muted);
-}
-
-.noscript {
-  width: min(1080px, calc(100% - 2rem));
-  margin: 0 auto 2rem;
-  padding: 0.8rem 1rem;
-  background: var(--clay-bg);
-  color: var(--clay);
-  border-radius: 12px;
+  padding-top: 0.4rem;
+  padding-bottom: 1.5rem;
 }
 
 /* ---------------------------------------------------------------- */
-/* 6. Wider screens                                                  */
+/* A bit more room on a wide screen. Still one column.               */
 /* ---------------------------------------------------------------- */
-
-/*
-  Mobile comes first: one column. These rules add columns only when
-  there is room. min-width means "at least this wide."
-*/
-@media (max-width: 699px) {
-  /* A full-width button is easier to tap than a short one. */
-  .form-grid .button {
-    width: 100%;
-  }
-
-  /* The wrapped menu is taller on a phone, so a jumped-to heading
-     needs enough room to clear it. 12rem covers about three link rows. */
-  section[id] {
-    scroll-margin-top: 12rem;
-  }
-}
 
 @media (min-width: 700px) {
-  .form-grid {
-    grid-template-columns: 1.4fr 0.7fr 0.8fr auto;
+  body {
+    font-size: 18px;
+  }
+
+  .wrap {
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .stack-fields {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr 0.8fr;
+    gap: 0.6rem;
     align-items: end;
   }
-}
 
-@media (max-width: 900px) {
-  .nav {
-    margin-left: 0;
-  }
-}
-
-@media (min-width: 760px) {
-  .product {
-    grid-template-columns: minmax(8rem, 1fr) auto auto auto;
-    grid-template-areas: "id stepper reorder remove";
-  }
-
-  .stepper {
-    justify-self: auto;
-  }
-}
-
-@media (min-width: 800px) {
-  .hero-grid {
-    grid-template-columns: 1.15fr 0.85fr;
-  }
-
-  .cards {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .cards-ideas {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 980px) {
-  .demo-layout {
-    grid-template-columns: 1.3fr 0.9fr;
-    align-items: start;
-  }
-
-  /* Keeps the assistant in view while the product list is long. */
-  .assistant-panel {
-    position: sticky;
-    top: 5.2rem;
-  }
-
-  .cards-ideas {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-  }
-}
-
-@media (hover: hover) {
-  .card {
-    transition: transform 0.15s ease;
-  }
-
-  .card:hover {
-    transform: translateY(-2px);
+  .stack-fields label {
+    margin-top: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .card {
-    transition: none;
-  }
-
-  .card:hover {
-    transform: none;
   }
 }

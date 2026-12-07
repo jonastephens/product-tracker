@@ -1,33 +1,29 @@
 /*
-  script.js — what the page does when someone clicks or types.
+  script.js — what happens when you tap or type.
 
-  index.html is the structure (the nouns).
-  styles.css is the look (the paint).
-  This file is the behavior (the verbs).
+  index.html is the structure. styles.css is the look.
+  This file is the behavior.
 
-  Read from top to bottom:
+  Read it from top to bottom:
   1. The starting products
-  2. Saving and loading them in the browser
+  2. Saving them on this phone
   3. The low-stock rule
-  4. Drawing the list on the page
-  5. Adding, changing, and removing products
+  4. Drawing the list
+  5. Adding and changing products
   6. The shelf assistant (a checklist, a stand-in for real AI)
-  7. Connecting the buttons, then starting the page
+  7. Connecting the buttons
 
-  The assistant is a rule-based stand-in for real AI. A real model can
-  handle sentences it was never handed word for word. This one matches
-  keywords we listed below, then fills in numbers from the inventory.
+  The assistant matches keywords we wrote down. A real AI model can
+  handle sentences it was never given word for word. This one cannot.
 */
 
-// The name we use when saving the list in this browser.
-// localStorage is a small notebook the browser keeps for this site.
-var STORAGE_KEY = "shelf-notes-products";
+// The name used when the browser saves the list for this site.
+var STORAGE_KEY = "product-tracker";
 
 /*
-  A function builds a fresh list every time it is called.
-  If we reused one shared list, your edits would change the "sample"
-  itself, and Reset would bring your edits back.
-  Each product is an object: a bundle of named facts.
+  A function builds a fresh list each time it is called.
+  If we reused one shared list, Reset would bring your edits back.
+  Each product is an object: a small bundle of named facts.
 */
 function sampleProducts() {
   return [
@@ -38,14 +34,13 @@ function sampleProducts() {
   ];
 }
 
-// The live list. Everything on screen is drawn from this.
+// The live list. The screen is drawn from this.
 var products = loadProducts();
 
 // ----------------------------------------------------------------
 // Saving and loading
 // ----------------------------------------------------------------
 
-// True when a saved item has the fields we expect.
 function productLooksRight(value) {
   return Boolean(value)
     && typeof value.id === "number"
@@ -63,7 +58,7 @@ function loadProducts() {
   try {
     saved = localStorage.getItem(STORAGE_KEY);
   } catch (error) {
-    // A private window can block storage. The sample list still works
+    // A private tab can block storage. The sample list still works
     // for this visit. It just will not be here after a refresh.
     return sampleProducts();
   }
@@ -73,25 +68,23 @@ function loadProducts() {
   }
 
   try {
-    // JSON.parse turns the saved text back into a JavaScript list.
+    // JSON.parse turns the saved text back into a list.
     var parsed = JSON.parse(saved);
     if (!Array.isArray(parsed) || !parsed.every(productLooksRight)) {
       return sampleProducts();
     }
     return parsed;
   } catch (error) {
-    // Broken saved text should not take the page down with it.
     return sampleProducts();
   }
 }
 
 function saveProducts() {
   try {
-    // localStorage only stores strings. JSON.stringify turns the list
-    // into text. loadProducts turns that text back into a list.
+    // localStorage stores strings only. JSON.stringify makes the text.
     localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
   } catch (error) {
-    // If saving is blocked, the list still works until the page closes.
+    // If saving is blocked, the list still works until the tab closes.
   }
 }
 
@@ -100,29 +93,27 @@ function saveProducts() {
 // ----------------------------------------------------------------
 
 /*
-  THE low-stock rule. True means "say something."
-  <= means "is at or below."
-  Change the numbers in the list, or this comparison, and the alert follows.
+  True means "this product is low."
+  <= means "on or below."
+  reorderAt is the reorder line.
 */
 function isLow(product) {
   return product.stock <= product.reorderAt;
 }
 
 function findById(id) {
-  // find walks the list and returns the first match, or undefined.
   return products.find(function (product) {
     return product.id === id;
   });
 }
 
 // ----------------------------------------------------------------
-// Shortcuts to elements that already exist in index.html
+// Elements that already exist in index.html
 // ----------------------------------------------------------------
 
 /*
-  querySelector finds one element. The # means "the id is..."
-  This works because the <script> tag is at the bottom of the HTML,
-  so these elements already exist.
+  querySelector finds one element. # means "the id is..."
+  This works because the script tag is at the bottom of the HTML.
 */
 var form = document.querySelector("#product-form");
 var nameInput = document.querySelector("#product-name");
@@ -137,6 +128,7 @@ var resetButton = document.querySelector("#reset-sample");
 var assistantForm = document.querySelector("#assistant-form");
 var assistantInput = document.querySelector("#assistant-input");
 var assistantLog = document.querySelector("#assistant-log");
+var menu = document.querySelector(".menu");
 
 // ----------------------------------------------------------------
 // Drawing
@@ -149,7 +141,7 @@ function render() {
 }
 
 function renderSummary() {
-  var itemCount = products.reduce(function (sum, product) {
+  var items = products.reduce(function (sum, product) {
     return sum + product.stock;
   }, 0);
   var lowCount = products.filter(isLow).length;
@@ -159,7 +151,7 @@ function renderSummary() {
     return;
   }
 
-  summaryLine.textContent = products.length + " products · " + itemCount + " items on hand · " + lowCount + " running low";
+  summaryLine.textContent = products.length + " products · " + items + " items · " + lowCount + " low";
 }
 
 function renderAlert() {
@@ -174,7 +166,7 @@ function renderAlert() {
 
   if (low.length === 0) {
     alertBox.classList.add("alert-ok");
-    alertBox.textContent = "All clear. Every product is above its reorder point.";
+    alertBox.textContent = "All clear. Everything is above its reorder line.";
     return;
   }
 
@@ -187,70 +179,64 @@ function renderAlert() {
 }
 
 function renderList() {
-  // Clear the old rows, then build the current ones.
   productList.innerHTML = "";
   emptyMessage.hidden = products.length !== 0;
-
   products.forEach(function (product) {
     productList.appendChild(renderProduct(product));
   });
 }
 
 /*
-  Build one row using createElement and textContent.
-  textContent treats the name as plain text. A product called
-  "<b>hi</b>" shows up as those characters, not as bold text
-  and not as code the browser runs.
+  textContent treats a name as plain text. A product called "<b>hi</b>"
+  shows those characters. It does not become bold, and it does not run.
 */
 function renderProduct(product) {
   var item = document.createElement("li");
   item.className = "product" + (isLow(product) ? " product-low" : "");
 
-  // Name and the Low tag stay together, so the + / − buttons
-  // don't get pushed onto their own line.
-  var identity = document.createElement("div");
-  identity.className = "product-id";
+  var head = document.createElement("div");
+  head.className = "item-top";
 
   var name = document.createElement("p");
   name.className = "product-name";
   name.textContent = product.name;
-  identity.appendChild(name);
+  head.appendChild(name);
 
   if (isLow(product)) {
     var pill = document.createElement("span");
     pill.className = "low-pill";
     pill.textContent = "Low";
-    identity.appendChild(pill);
+    head.appendChild(pill);
   }
 
-  item.appendChild(identity);
+  item.appendChild(head);
 
   var stepper = document.createElement("div");
   stepper.className = "stepper";
-  stepper.appendChild(makeIconButton("−", "decrease", product, "Decrease " + product.name + " by one"));
+  stepper.appendChild(makeStep("−", "decrease", product, "Remove one " + product.name));
 
   var count = document.createElement("span");
-  count.className = "stock-num";
+  count.className = "count";
   count.textContent = String(product.stock);
   stepper.appendChild(count);
 
-  stepper.appendChild(makeIconButton("+", "increase", product, "Increase " + product.name + " by one"));
+  stepper.appendChild(makeStep("+", "increase", product, "Add one " + product.name));
   item.appendChild(stepper);
 
   var reorderLabel = document.createElement("label");
-  reorderLabel.className = "reorder-field";
-  reorderLabel.appendChild(document.createTextNode("Reorder at"));
+  reorderLabel.className = "reorder-line";
+  reorderLabel.appendChild(document.createTextNode("Reorder line"));
 
-  var reorderField = document.createElement("input");
-  reorderField.className = "reorder-input";
-  reorderField.type = "number";
-  reorderField.min = "0";
-  reorderField.step = "1";
-  reorderField.inputMode = "numeric";
-  reorderField.value = String(product.reorderAt);
-  reorderField.dataset.id = String(product.id);
-  reorderField.setAttribute("aria-label", "Reorder point for " + product.name);
-  reorderLabel.appendChild(reorderField);
+  var field = document.createElement("input");
+  field.className = "reorder-input";
+  field.type = "number";
+  field.min = "0";
+  field.step = "1";
+  field.inputMode = "numeric";
+  field.value = String(product.reorderAt);
+  field.dataset.id = String(product.id);
+  field.setAttribute("aria-label", "Reorder line for " + product.name);
+  reorderLabel.appendChild(field);
   item.appendChild(reorderLabel);
 
   var removeButton = document.createElement("button");
@@ -264,10 +250,10 @@ function renderProduct(product) {
   return item;
 }
 
-function makeIconButton(label, action, product, ariaLabel) {
+function makeStep(label, action, product, ariaLabel) {
   var button = document.createElement("button");
   button.type = "button";
-  button.className = "icon-button";
+  button.className = "step";
   button.dataset.action = action;
   button.dataset.id = String(product.id);
   button.textContent = label;
@@ -286,10 +272,6 @@ function showFormError(message) {
   formError.textContent = message;
 }
 
-/*
-  Read a whole number from an input.
-  Returns an object with ok: true and the value, or ok: false and a message.
-*/
 function readWholeNumber(input, label) {
   var value = input.value.trim();
   if (!/^\d+$/.test(value) || value.length > 6) {
@@ -310,13 +292,7 @@ function addProductFromForm() {
     return;
   }
 
-  if (name.length > 40) {
-    showFormError("Use a shorter name (40 characters or fewer).");
-    nameInput.focus();
-    return;
-  }
-
-  // some() is true if any item passes the test.
+  // some() is true if any row matches.
   // toLowerCase lets "milk" and "Milk" count as the same product.
   var already = products.some(function (product) {
     return product.name.toLowerCase() === name.toLowerCase();
@@ -333,19 +309,18 @@ function addProductFromForm() {
     return;
   }
 
-  var reorderAt = readWholeNumber(reorderInput, "Reorder point");
+  var reorderAt = readWholeNumber(reorderInput, "Reorder line");
   if (!reorderAt.ok) {
     showFormError(reorderAt.message);
     reorderInput.focus();
     return;
   }
 
-  // The new id is one higher than any id already in the list.
   var id = products.reduce(function (max, product) {
     return Math.max(max, product.id);
   }, 0) + 1;
 
-  // push adds the new object at the end of the list.
+  // push adds the new product at the end of the list.
   products.push({
     id: id,
     name: name,
@@ -365,7 +340,7 @@ function changeStock(id, amount) {
   if (!product) {
     return;
   }
-  // Math.max picks the larger of the two numbers, so stock never goes below 0.
+  // Math.max keeps the count at 0 or higher. It never goes negative.
   product.stock = Math.max(0, product.stock + amount);
   saveProducts();
   render();
@@ -376,9 +351,8 @@ function updateReorder(id, input) {
   if (!product) {
     return;
   }
-  var reading = readWholeNumber(input, "Reorder point");
+  var reading = readWholeNumber(input, "Reorder line");
   if (!reading.ok) {
-    // Redraw so the field shows the previous good number again.
     render();
     return;
   }
@@ -388,7 +362,7 @@ function updateReorder(id, input) {
 }
 
 function removeProduct(id) {
-  // filter keeps every item that passes the test.
+  // filter keeps every product whose id is not the one we removed.
   products = products.filter(function (product) {
     return product.id !== id;
   });
@@ -401,7 +375,7 @@ function resetSample() {
   saveProducts();
   showFormError("");
   render();
-  addBubble("assistant", "Sample products are back: Apples, Milk, Bread, and Eggs. Milk and Eggs start low on purpose, so the alert has something to say.");
+  addBubble("assistant", "Sample products are back: Apples, Milk, Bread, and Eggs. Milk and Eggs start low on purpose, so you can see the alert.");
 }
 
 // ----------------------------------------------------------------
@@ -409,9 +383,8 @@ function resetSample() {
 // ----------------------------------------------------------------
 
 /*
-  normalize makes questions easier to compare:
-  lower case, punctuation turned into spaces, extra spaces collapsed.
-  "What's running low?" becomes "what s running low"
+  Lower case, punctuation turned into spaces.
+  "What's running low?" becomes "what s running low".
 */
 function normalize(raw) {
   return String(raw)
@@ -422,11 +395,10 @@ function normalize(raw) {
 }
 
 /*
-  Find every product whose name appears as a whole phrase in the question.
-  Spaces are added on both sides so "app" does not match inside "apples".
-  Longer names are checked first so "green apples" can win over "apples".
+  Find product names that appear as whole words in the question.
+  Spaces on both sides stop "app" from matching inside "apples".
 */
-function findAllMentions(text) {
+function findMentions(text) {
   var sorted = products.slice().sort(function (a, b) {
     return normalize(b.name).length - normalize(a.name).length;
   });
@@ -441,10 +413,10 @@ function findAllMentions(text) {
 }
 
 function stockSentence(product) {
-  var comparison = isLow(product)
-    ? " That is at or below the reorder point of " + product.reorderAt + ", so it is in the low-stock alert."
-    : " That is above the reorder point of " + product.reorderAt + ".";
-  return product.name + ": " + product.stock + " in stock." + comparison;
+  if (isLow(product)) {
+    return product.name + ": " + product.stock + " in stock. That is on or below the reorder line of " + product.reorderAt + ", so it is in the low-stock alert.";
+  }
+  return product.name + ": " + product.stock + " in stock. That is above the reorder line of " + product.reorderAt + ".";
 }
 
 function totalSentence() {
@@ -457,21 +429,20 @@ function totalSentence() {
   return "There are " + total + " items across " + products.length + " products.";
 }
 
-function lowStockSentence(intro) {
+function lowSentence(intro) {
   var low = products.filter(isLow);
   if (low.length === 0) {
-    return "Nothing is at its reorder point. Every product is above the line you set.";
+    return "Nothing is on or below its reorder line.";
   }
   var bits = low.map(function (product) {
-    return product.name + " (" + product.stock + " left, reorder at " + product.reorderAt + ")";
+    return product.name + " (" + product.stock + " left, line at " + product.reorderAt + ")";
   });
   return intro + bits.join(", ") + ".";
 }
 
 /*
-  answerQuestion does not change the page. It only returns a sentence.
-  ask() is what places that sentence in the chat.
-  To teach the assistant a new phrase, add another if test here.
+  answerQuestion only returns a sentence. ask() is what puts it on screen.
+  To teach a new phrase, add another if test in this function.
 */
 function answerQuestion(raw) {
   var text = normalize(raw);
@@ -481,7 +452,7 @@ function answerQuestion(raw) {
   }
 
   if (/\b(help|what can you do)\b/.test(text)) {
-    return "Try: How many apples?  What's running low?  What should we reorder?  How many items in total? I match those keywords from a checklist in script.js. A real AI assistant can handle many other wordings too.";
+    return "Try: How many apples? What's running low? What should we reorder? How many items in total? I match those phrases from a checklist in script.js.";
   }
 
   if (/\bhow many products\b/.test(text)) {
@@ -492,35 +463,35 @@ function answerQuestion(raw) {
     return totalSentence();
   }
 
-  // "reorder point" is a fact. "reorder milk" is a pretend action.
-  var askingToReorder = /\breorder\b/.test(text) && text.indexOf("reorder point") === -1;
+  // "reorder line" is a fact. "reorder milk" is a pretend action.
+  var askingToReorder = /\breorder\b/.test(text) && text.indexOf("reorder line") === -1 && text.indexOf("reorder point") === -1;
   if (askingToReorder) {
-    var namedForReorder = findAllMentions(text);
-    if (namedForReorder.length > 0) {
-      var notes = namedForReorder.map(function (product) {
-        return "Pretend reorder noted for " + product.name + " (" + product.stock + " left, reorder at " + product.reorderAt + ").";
+    var named = findMentions(text);
+    if (named.length > 0) {
+      var notes = named.map(function (product) {
+        return "Pretend reorder noted for " + product.name + " (" + product.stock + " left, line at " + product.reorderAt + ").";
       });
       return notes.join(" ") + " Nothing was actually ordered.";
     }
     if (products.filter(isLow).length === 0) {
-      return "Nothing is at its reorder point, so there is nothing to reorder. Nothing was actually ordered.";
+      return "Nothing is on or below its reorder line, so there is nothing to reorder. Nothing was actually ordered.";
     }
-    return lowStockSentence("Pretend reorder list: ") + " Nothing was actually ordered.";
+    return lowSentence("Pretend reorder list: ") + " Nothing was actually ordered.";
   }
 
   if (/\b(how many|do we have|stock of)\b/.test(text)) {
-    var named = findAllMentions(text);
-    if (named.length === 0) {
-      return "Name a product that is on the list. For example: How many apples?";
+    var mentioned = findMentions(text);
+    if (mentioned.length === 0) {
+      return "Name a product on the list. For example: How many apples?";
     }
-    return named.map(stockSentence).join(" ");
+    return mentioned.map(stockSentence).join(" ");
   }
 
   if (/\b(low|below|running out|shortage)\b/.test(text)) {
-    return lowStockSentence("These are at or below their reorder point: ");
+    return lowSentence("On or below the reorder line: ");
   }
 
-  if (/\b(what do we have|on the list|list products)\b/.test(text)) {
+  if (/\b(what do we have|on the list)\b/.test(text)) {
     if (products.length === 0) {
       return "The list is empty. Add a product, then ask again.";
     }
@@ -530,9 +501,9 @@ function answerQuestion(raw) {
     return "On the list: " + bits.join(", ") + ".";
   }
 
-  var mentioned = findAllMentions(text);
-  if (mentioned.length > 0) {
-    return mentioned.map(stockSentence).join(" ");
+  var any = findMentions(text);
+  if (any.length > 0) {
+    return any.map(stockSentence).join(" ");
   }
 
   return "Try “How many apples?”, “What's running low?”, or “How many items in total?”. Those phrases are on the checklist in script.js.";
@@ -555,13 +526,27 @@ function ask(question) {
   addBubble("assistant", answerQuestion(cleaned));
 }
 
+// Open a section when its jump link is tapped, then close the menu.
+function followJump(event) {
+  var link = event.target.closest("a");
+  if (!link) {
+    return;
+  }
+  var id = (link.getAttribute("href") || "").replace("#", "");
+  var panel = document.getElementById(id);
+  if (panel && panel.tagName === "DETAILS") {
+    panel.open = true;
+  }
+  menu.open = false;
+}
+
 // ----------------------------------------------------------------
 // Connecting the buttons, then starting
 // ----------------------------------------------------------------
 
 /*
   A form's usual behavior is to reload the page.
-  preventDefault stops that, so the list can stay on screen.
+  preventDefault stops that, so the list stays on screen.
 */
 form.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -569,9 +554,8 @@ form.addEventListener("submit", function (event) {
 });
 
 /*
-  One listener on the whole list, instead of one listener per button.
-  closest("button") finds the button that was clicked, even if the
-  click landed on the text inside it.
+  One listener on the whole list, instead of one per button.
+  closest("button") finds the button even if the tap lands on the symbol.
 */
 productList.addEventListener("click", function (event) {
   var button = event.target.closest("button");
@@ -590,7 +574,7 @@ productList.addEventListener("click", function (event) {
   }
 });
 
-// "change" fires when the person leaves the reorder field, not on every keystroke.
+// "change" fires when you leave the reorder field, not on every key.
 productList.addEventListener("change", function (event) {
   var input = event.target;
   if (!input.classList.contains("reorder-input")) {
@@ -599,9 +583,7 @@ productList.addEventListener("change", function (event) {
   updateReorder(Number(input.dataset.id), input);
 });
 
-resetButton.addEventListener("click", function () {
-  resetSample();
-});
+resetButton.addEventListener("click", resetSample);
 
 assistantForm.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -610,15 +592,21 @@ assistantForm.addEventListener("submit", function (event) {
   assistantInput.focus();
 });
 
-/*
-  [data-question] means "any element that has this attribute."
-  The suggested questions are those buttons in the HTML.
-*/
+// [data-question] means "any element that has this attribute."
 document.querySelectorAll("[data-question]").forEach(function (button) {
   button.addEventListener("click", function () {
     ask(button.dataset.question);
   });
 });
 
+menu.addEventListener("click", followJump);
+
+// If the page opens with a #section already in the address, open it.
+var startingId = location.hash.replace("#", "");
+var startingPanel = startingId ? document.getElementById(startingId) : null;
+if (startingPanel && startingPanel.tagName === "DETAILS") {
+  startingPanel.open = true;
+}
+
 render();
-addBubble("assistant", "Hello Jonathan. This box is a rule-based stand-in for real AI. It matches keywords from a checklist in script.js. Try: How many apples?");
+addBubble("assistant", "Hi Jonathan. This is a rule-based stand-in for real AI. It matches a short checklist in script.js. Try: How many apples?");
