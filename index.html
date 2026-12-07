@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    This file is the structure of the page: the words, headings, and the
+    tracker form. How it looks lives in styles.css. What the buttons do
+    lives in script.js.
+
+    Comments like this one are notes for a person reading the code.
+    The browser does not show them on the page. In the browser, right-click
+    and choose "View Page Source" to read them. In styles.css the notes sit
+    between /* and */. In script.js a note can start with //.
+  -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ways to track products and communicate</title>
+  <meta name="description" content="A first coding project for Jonathan: plain-language ways to track products, the algorithms behind them, and how a system can communicate, including with AI.">
+  <meta name="theme-color" content="#f6f0e6">
+
+  <!--
+    These two fonts are loaded from the internet.
+    display=swap shows a stand-in font first, then swaps these in.
+    If you are offline, the page still works: headings fall back to Georgia,
+    and body text falls back to a plain sans-serif.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- A tiny icon for the browser tab. It is drawn here so we don't need an extra file. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23146043'/%3E%3Cpath d='M8 13h16v11H8z' fill='%23f6f0e6'/%3E%3Cpath d='M11 13V10a5 5 0 0 1 10 0v3' fill='none' stroke='%23f6f0e6' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <!-- A skip link lets keyboard users jump past the menu. It stays hidden until focused. -->
+  <a class="skip" href="#meaning">Skip to the article</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <!-- Decorative mark. aria-hidden means screen readers skip the drawing. -->
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#146043"></rect>
+          <path d="M8 13h16v11H8z" fill="#f6f0e6"></path>
+          <path d="M11 13V10a5 5 0 0 1 10 0v3" fill="none" stroke="#f6f0e6" stroke-width="2"></path>
+        </svg>
+        <span>Jonathan's first project</span>
+      </a>
+      <!--
+        Each link jumps to a section id further down the page.
+        href="#meaning" looks for an element with id="meaning".
+      -->
+      <nav class="nav" aria-label="On this page">
+        <a href="#meaning">The idea</a>
+        <a href="#storage">Storing data</a>
+        <a href="#algorithms">Algorithms</a>
+        <a href="#communicate">Communicating</a>
+        <a href="#demo">Try it</a>
+        <a href="#next">Next</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">A plain-language tour</p>
+          <h1>Ways to track products and communicate</h1>
+          <p class="lede">How a shop, a club, or a one-person store can keep track of products, decide when to reorder, and tell someone — a person, another program, or an AI assistant.</p>
+          <p class="code-pointer">The code is part of the lesson. Open <code>index.html</code>, <code>styles.css</code>, and <code>script.js</code> in any text editor and read the comments. They explain each part in everyday language.</p>
+        </div>
+
+        <!--
+          This card is a picture of the idea, with made-up numbers.
+          It does not change when you use the tracker. The working
+          version is the demo further down the page.
+        -->
+        <aside class="rule-card" aria-label="The smallest stock algorithm">
+          <p class="eyebrow">The smallest algorithm</p>
+          <p class="rule-lead">An algorithm is a careful list of steps. Here is the whole idea in three steps.</p>
+          <ol class="rule-steps">
+            <li>Look at how many you have.</li>
+            <li>Compare it with a line you chose, called the reorder point.</li>
+            <li>If the count is on or below that line, tell someone.</li>
+          </ol>
+          <div class="rule-examples">
+            <p><span>Milk, 2 on hand, line at 6</span> <strong class="speak">Speak up</strong></p>
+            <p><span>Apples, 12 on hand, line at 5</span> <strong class="quiet">Stay quiet</strong></p>
+          </div>
+          <p class="rule-note">A story example. The tracker below is the one that updates when you click.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="meaning" class="section">
+      <div class="wrap">
+        <p class="section-kicker">01 — The idea</p>
+        <h2>What “tracking products” means</h2>
+        <p class="section-intro">Tracking means keeping a few facts fresh enough that you can trust them. A birthday-card box in a cupboard and a warehouse full of headphones use the same four facts.</p>
+        <div class="cards cards-ideas">
+          <article class="card card-idea">
+            <div class="card-head">
+              <h3>Stock count</h3>
+              <span class="tag tag-idea">Idea</span>
+            </div>
+            <p class="summary">How many you have right now.</p>
+            <p class="example"><strong>Everyday example.</strong> You open the cupboard and count 12 apples.</p>
+          </article>
+          <article class="card card-idea">
+            <div class="card-head">
+              <h3>Location</h3>
+              <span class="tag tag-idea">Idea</span>
+            </div>
+            <p class="summary">Where those items actually sit.</p>
+            <p class="example"><strong>Everyday example.</strong> The milk is in the fridge. The flour is in the storeroom. The spare boxes are in the van.</p>
+          </article>
+          <article class="card card-idea">
+            <div class="card-head">
+              <h3>Sales</h3>
+              <span class="tag tag-idea">Idea</span>
+            </div>
+            <p class="summary">What left, and when it left.</p>
+            <p class="example"><strong>Everyday example.</strong> The bakery sold 4 loaves before noon, so those 4 are no longer in the count.</p>
+          </article>
+          <article class="card card-idea">
+            <div class="card-head">
+              <h3>Reorder point</h3>
+              <span class="tag tag-idea">Idea</span>
+            </div>
+            <p class="summary">The line that means “buy more before you run out.”</p>
+            <p class="example"><strong>Everyday example.</strong> When the milk shelf hits 6 cartons, it is time to order a new crate, while you still have some left to sell.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-band">
+      <div class="wrap">
+        <blockquote>
+          <p>A list remembers. A rule decides. A message tells someone. An assistant lets you ask.</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <section id="storage" class="section">
+      <div class="wrap">
+        <p class="section-kicker">02 — Where the facts live</p>
+        <h2>Ways to store and track the data</h2>
+        <p class="section-intro">Before an algorithm can decide anything, the facts need a home. These are five common homes, from a page in a notebook up to sensors that report on their own.</p>
+        <ul class="legend">
+          <li><span class="tag tag-beginner">Beginner</span> A good first version to build.</li>
+          <li><span class="tag tag-intermediate">Intermediate</span> More moving parts.</li>
+          <li><span class="tag tag-advanced">Advanced</span> More tools, data, or care.</li>
+        </ul>
+        <div class="cards">
+          <article class="card card-beginner">
+            <div class="card-head">
+              <h3>Simple list or spreadsheet</h3>
+              <span class="tag tag-beginner">Beginner</span>
+            </div>
+            <p class="summary">Write each product on its own row, and update the number when something arrives or sells.</p>
+            <p class="example"><strong>Everyday example.</strong> A grocery list on paper, or a sheet with columns for name, how many, and where it lives. Change a cell, and the row is up to date.</p>
+          </article>
+          <article class="card card-intermediate">
+            <div class="card-head">
+              <h3>Database tables</h3>
+              <span class="tag tag-intermediate">Intermediate</span>
+            </div>
+            <p class="summary">A program stores rows in tables it can search, filter, and share with many people at once.</p>
+            <p class="example"><strong>Everyday example.</strong> A library catalog: one row per book, with columns for the title, the shelf, and whether it is checked out. Ask for “shelf 4” and the matching rows come back.</p>
+          </article>
+          <article class="card card-intermediate">
+            <div class="card-head">
+              <h3>Barcode and QR scanning</h3>
+              <span class="tag tag-intermediate">Intermediate</span>
+            </div>
+            <p class="summary">A camera or scanner reads a code on the item, and the count updates from that scan.</p>
+            <p class="example"><strong>Everyday example.</strong> The beep at a supermarket checkout means “subtract one of this exact item.” A QR code on a box can do the same job with a phone camera.</p>
+          </article>
+          <article class="card card-advanced">
+            <div class="card-head">
+              <h3>RFID and IoT sensors</h3>
+              <span class="tag tag-advanced">Advanced</span>
+            </div>
+            <p class="summary">A tiny radio tag or a sensor reports where something is, without a person scanning each piece.</p>
+            <p class="example"><strong>Everyday example.</strong> A library gate notices a book that was not checked out. A warehouse door can notice a whole pallet leaving.</p>
+          </article>
+          <article class="card card-intermediate">
+            <div class="card-head">
+              <h3>An event log</h3>
+              <span class="tag tag-intermediate">Intermediate</span>
+            </div>
+            <p class="summary">Write down every change as it happens, and treat that history as the source of truth.</p>
+            <p class="example"><strong>Everyday example.</strong> A bank statement. The balance at the bottom is the result of every deposit and withdrawal listed above it. The next section shows how to add those up.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="algorithms" class="section">
+      <div class="wrap">
+        <p class="section-kicker">03 — The steps</p>
+        <h2>Algorithm approaches</h2>
+        <p class="section-intro">Once the facts exist, you choose the steps that turn them into a decision. Start with one comparison. Add history when a single line is no longer enough.</p>
+        <div class="cards">
+          <article class="card card-beginner">
+            <div class="card-head">
+              <h3>A threshold rule</h3>
+              <span class="tag tag-beginner">Beginner</span>
+            </div>
+            <p class="summary">If the stock is at or below a number you chose, it is time to reorder.</p>
+            <p class="example"><strong>Everyday example.</strong> “When fewer than 6 cartons of milk are left, order more.” The demo at the bottom uses this rule.</p>
+          </article>
+          <article class="card card-beginner">
+            <div class="card-head">
+              <h3>A ledger of ins and outs</h3>
+              <span class="tag tag-beginner">Beginner</span>
+            </div>
+            <p class="summary">Start from a count, add every delivery, subtract every sale, and the result is what should be left.</p>
+            <p class="example"><strong>Everyday example.</strong> A piggy bank you can recount: coins in, coins out. If you stored an event log, this is how you turn that history into a current number.</p>
+          </article>
+          <article class="card card-intermediate">
+            <div class="card-head">
+              <h3>A moving-average forecast</h3>
+              <span class="tag tag-intermediate">Intermediate</span>
+            </div>
+            <p class="summary">Average the recent sales, and treat that average as a guess for the next day or week.</p>
+            <p class="example"><strong>Everyday example.</strong> A bakery sold 8, 10, and 12 loaves over three days. The average is 10, so it plans on about 10 tomorrow.</p>
+          </article>
+          <article class="card card-advanced">
+            <div class="card-head">
+              <h3>A machine-learning forecast</h3>
+              <span class="tag tag-advanced">Advanced</span>
+            </div>
+            <p class="summary">A model studies a long history and picks up patterns such as weekends, seasons, and holidays.</p>
+            <p class="example"><strong>Everyday example.</strong> Ice-cream software that has watched enough summers expects a busy hot Saturday, even if nobody typed the rule “sunny means busy.”</p>
+          </article>
+          <article class="card card-advanced">
+            <div class="card-head">
+              <h3>Anomaly detection</h3>
+              <span class="tag tag-advanced">Advanced</span>
+            </div>
+            <p class="summary">Compare what the records say with what is actually there, and flag surprises.</p>
+            <p class="example"><strong>Everyday example.</strong> The book says 20 headphones. The shelf has 12. A scan was missed, or stock walked off, and a person should look.</p>
+          </article>
+        </div>
+
+        <div class="code-block">
+          <p class="code-caption">The demo’s rule, written in JavaScript. It lives in <code>script.js</code> under the name <code>isLow</code>.</p>
+          <!-- The browser would read <= as HTML if we typed it raw, so the < is written as &lt; -->
+          <pre class="code-panel"><code>function isLow(product) {
+  return product.stock &lt;= product.reorderAt;
+}</code></pre>
+          <p class="code-caption"><code>product.stock</code> is the count. <code>product.reorderAt</code> is the line. <code>&lt;=</code> means “on or below.” The function answers true or false.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="communicate" class="section">
+      <div class="wrap">
+        <p class="section-kicker">04 — Telling someone</p>
+        <h2>Ways it can communicate</h2>
+        <p class="section-intro">A count that nobody hears about cannot prevent an empty shelf. These are five ways the result can travel: to a person, to another program, or to an assistant that can answer questions.</p>
+        <div class="cards">
+          <article class="card card-beginner">
+            <div class="card-head">
+              <h3>Email, SMS, and push alerts</h3>
+              <span class="tag tag-beginner">Beginner</span>
+            </div>
+            <p class="summary">When the rule trips, send a message to a phone or an inbox.</p>
+            <p class="example"><strong>Everyday example.</strong> A text that says “Milk is down to 2. Reorder?” You were doing something else, and the message came to you.</p>
+          </article>
+          <article class="card card-beginner">
+            <div class="card-head">
+              <h3>A dashboard</h3>
+              <span class="tag tag-beginner">Beginner</span>
+            </div>
+            <p class="summary">Put the important numbers on one screen, so a glance is enough.</p>
+            <p class="example"><strong>Everyday example.</strong> A car’s fuel gauge. You do not read the whole manual. You look, and you know whether to stop. The demo is a tiny dashboard.</p>
+          </article>
+          <article class="card card-intermediate">
+            <div class="card-head">
+              <h3>APIs and webhooks</h3>
+              <span class="tag tag-intermediate">Intermediate</span>
+            </div>
+            <p class="summary">Let programs exchange the numbers directly, so nobody retypes them.</p>
+            <p class="example"><strong>Everyday example.</strong> An online sale rings the stock system the way a shop bell rings when the door opens. An API is a door other programs can knock on. A webhook is your system knocking on theirs when something happens.</p>
+          </article>
+          <article class="card card-beginner">
+            <div class="card-head">
+              <h3>A rule-based chatbot</h3>
+              <span class="tag tag-beginner">Beginner</span>
+            </div>
+            <p class="summary">Match the words in a question to replies you wrote ahead of time.</p>
+            <p class="example"><strong>Everyday example.</strong> Like a phone menu, with typed phrases instead of “press 1.” Ask “how many apples?” and a checklist picks the reply. The assistant in the demo works this way.</p>
+          </article>
+          <article class="card card-advanced">
+            <div class="card-head">
+              <h3>An AI assistant or agent</h3>
+              <span class="tag tag-advanced">Advanced</span>
+            </div>
+            <p class="summary">A language model reads the stock data and answers in everyday language, including questions nobody listed word for word.</p>
+            <p class="example"><strong>Everyday example.</strong> “Are we okay for the weekend bake sale?” A further step is an agent that is allowed to place the reorder, with a person setting the limits.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section section-demo">
+      <div class="wrap">
+        <p class="section-kicker">05 — A working miniature</p>
+        <h2>Try a tiny tracker</h2>
+        <p class="section-intro">This puts three beginner pieces in one place: a list, the threshold rule, and messages on the page. Your list is saved in this browser only. It is not sent anywhere. There is no server behind this page.</p>
+
+        <!--
+          The assistant is labeled here, in the words a visitor reads,
+          and again in the code that answers. Both places say the same
+          thing: this is a checklist, a stand-in for real AI.
+        -->
+        <div class="demo-layout">
+          <div class="panel">
+            <h3 class="panel-title">Inventory</h3>
+            <form id="product-form" class="product-form" autocomplete="off">
+              <div class="form-grid">
+                <label>
+                  Product name
+                  <input id="product-name" name="name" type="text" maxlength="40" placeholder="Apples" required>
+                </label>
+                <label>
+                  In stock
+                  <input id="product-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="12" required>
+                </label>
+                <label>
+                  Reorder at
+                  <input id="product-reorder" name="reorder" type="number" min="0" step="1" inputmode="numeric" value="5" required>
+                </label>
+                <button class="button" type="submit">Add product</button>
+              </div>
+              <!-- This paragraph starts empty. script.js fills it if something needs fixing. -->
+              <p id="form-error" class="form-error" role="alert"></p>
+            </form>
+
+            <p id="summary-line" class="summary-line"></p>
+            <!--
+              role="status" and aria-live mean: when this text changes,
+              a screen reader can announce the new alert.
+            -->
+            <div id="alert" class="alert" role="status" aria-live="polite"></div>
+
+            <p id="empty-message" class="empty" hidden>Nothing here yet. Add a product above. Apples is a good first try.</p>
+            <ul id="product-list" class="product-list"></ul>
+
+            <div class="panel-actions">
+              <button id="reset-sample" class="button button-quiet" type="button">Reset sample data</button>
+            </div>
+          </div>
+
+          <aside class="panel assistant-panel">
+            <div class="card-head">
+              <h3 class="panel-title">Shelf assistant</h3>
+              <span class="tag tag-beginner">Rule-based</span>
+            </div>
+            <p class="assistant-note">A simple rule-based stand-in for real AI. It does not understand freely worded questions. It matches keywords listed in <code>script.js</code>, then fills in numbers from the inventory.</p>
+            <div id="assistant-log" class="chat-log" aria-live="polite"></div>
+            <div class="chips">
+              <button type="button" class="chip" data-question="How many apples?">How many apples?</button>
+              <button type="button" class="chip" data-question="What's running low?">What's running low?</button>
+              <button type="button" class="chip" data-question="What should we reorder?">What should we reorder?</button>
+              <button type="button" class="chip" data-question="How many items in total?">How many items in total?</button>
+            </div>
+            <form id="assistant-form" class="ask-form" autocomplete="off">
+              <label class="ask-label" for="assistant-input">Ask a simple question</label>
+              <div class="ask-row">
+                <input id="assistant-input" type="text" maxlength="120" placeholder="How many apples?">
+                <button class="button" type="submit">Ask</button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="next" class="section">
+      <div class="wrap">
+        <p class="section-kicker">06 — Keep going</p>
+        <h2>Where to go next</h2>
+        <p class="section-intro">You already have a complete small project. These are calm next steps, in an order that builds on this page.</p>
+        <ol class="steps">
+          <li>Read the comments in the three files from top to bottom. That is the tour of how a web page is assembled.</li>
+          <li>In <code>styles.css</code>, change the <code>--green</code> color near the top. Save, and refresh the browser. You just restyled the whole page from one line.</li>
+          <li>In <code>script.js</code>, find <code>sampleProducts</code> and change a number. On the page, click <strong>Reset sample data</strong> so the saved list is replaced. A refresh alone can keep your old edits, because the browser stored them.</li>
+          <li>Find <code>isLow</code> and sit with that one comparison until it feels obvious. Every fancier forecast on this page is still trying to answer a cousin of the same question: do we have enough?</li>
+          <li>When this file set feels familiar, follow <a href="https://developer.mozilla.org/en-US/docs/Learn" rel="noopener noreferrer">MDN’s Learn Web Development</a> for HTML, CSS, and JavaScript, and try the JavaScript lessons on <a href="https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/" rel="noopener noreferrer">freeCodeCamp</a>. A strong next project is the same tracker with a real database, then a real email when stock is low.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Three files, no build step, no framework: <code>index.html</code>, <code>styles.css</code>, and <code>script.js</code>. Made as a first project for Jonathan.</p>
+    </div>
+  </footer>
+
+  <!--
+    The script tag is at the end on purpose. The browser reads the page
+    from top to bottom. By the time it reaches this line, the form and
+    the buttons already exist, so script.js can find them.
+  -->
+  <script src="script.js"></script>
+  <noscript>
+    <p class="noscript">The article above is readable as it is. The tracker needs JavaScript. Turn JavaScript on in the browser to add products and ask the assistant.</p>
+  </noscript>
+</body>
+</html>
