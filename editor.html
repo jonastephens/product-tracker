@@ -66,6 +66,9 @@ alert("first bitch to live dies");</textarea>
     if (mode === "html") {
       preview.style.display = "block";
       preview.srcdoc = code;
+      // Close the keyboard and scroll down so you can see the result.
+      box.blur();
+      preview.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     preview.style.display = "none";
